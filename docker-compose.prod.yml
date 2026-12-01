@@ -9,8 +9,8 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        # Public key only: build args are stored in the image (TPD-1902).
         NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: ${NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY}
-        PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY}
     container_name: acctrenewal-app
     restart: unless-stopped
     ports:

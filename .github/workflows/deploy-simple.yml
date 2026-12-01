@@ -166,17 +166,17 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           no-cache: true
+          # PUBLIC key only. Build args are recorded in the image history and
+          # this image is public, so the secret key is never passed here; the
+          # VPS supplies it at runtime from .env (TPD-1902).
           build-args: |
             NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=${{ secrets.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY }}
-            PAYSTACK_SECRET_KEY=${{ secrets.PAYSTACK_SECRET_KEY }}
-      
+
       - name: Debug build args
         run: |
           echo "Public key passed (length): ${#NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY}"
-          echo "Secret key passed (length): ${#PAYSTACK_SECRET_KEY}"
         env:
           NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY }}
-          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
 
       - name: Trigger VPS webhook deployment
         if: |

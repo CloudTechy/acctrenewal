@@ -23,29 +23,34 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Build-time Supabase configuration (defaults to dummy values)
-# These allow the image to build without external secrets
+# Build-time configuration: PUBLIC values only. NEXT_PUBLIC_* are inlined
+# into the client bundle, so they must be known at build time.
+#
+# NEVER add a server secret (PAYSTACK_SECRET_KEY, SUPABASE_SERVICE_ROLE_KEY,
+# passwords) as an ARG or ENV here: build args are recorded in the image's
+# layer history, and this image is published publicly on Docker Hub
+# (TPD-1902). Server secrets are supplied at runtime via env_file only.
 ARG NEXT_PUBLIC_SUPABASE_URL=https://dummy.supabase.co
 ARG NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy_anon_key
-ARG SUPABASE_SERVICE_ROLE_KEY=dummy_service_role
 ARG SUPABASE_URL=https://dummy.supabase.co
 ARG SUPABASE_ANON_KEY=dummy_anon_key
 ARG NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=pk_test_invalid_key
-ARG PAYSTACK_SECRET_KEY=sk_test_invalid_key
 
 # Environment variables for build
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 ENV NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
 ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
-ENV SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
 ENV SUPABASE_URL=${SUPABASE_URL}
 ENV SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
 ENV NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=${NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY}
-ENV PAYSTACK_SECRET_KEY=${PAYSTACK_SECRET_KEY}
 
-# Build the Next.js application
-RUN npm run build
+# Build the Next.js application. Server-only modules may read their secrets
+# while pages are collected, so give them obvious non-secret placeholders,
+# scoped to this one command; the real values arrive at runtime.
+RUN SUPABASE_SERVICE_ROLE_KEY=build-time-placeholder \
+    PAYSTACK_SECRET_KEY=sk_build_time_placeholder \
+    npm run build
 
 # ===================================
 # Stage 3: Production Runner
@@ -53,14 +58,13 @@ RUN npm run build
 FROM node:22-alpine AS runner
 WORKDIR /app
 
-# Accept runtime environment variables from build args
+# Public key only; PAYSTACK_SECRET_KEY and every other server secret come
+# from the container's runtime environment (docker-compose env_file).
 ARG NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY
-ARG PAYSTACK_SECRET_KEY
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=${NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY}
-ENV PAYSTACK_SECRET_KEY=${PAYSTACK_SECRET_KEY}
 
 # Create non-root user for security
 RUN addgroup --system --gid 1001 nodejs && \
