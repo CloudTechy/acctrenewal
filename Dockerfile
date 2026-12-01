@@ -10,8 +10,9 @@ RUN apk add --no-cache libc6-compat
 # Copy package files
 COPY package.json package-lock.json* ./
 
-# Install ALL dependencies once (needed for the build stage)
-RUN npm install && npm cache clean --force
+# Install ALL dependencies once (needed for the build stage). `npm ci`
+# installs exactly the lockfile -- no silent resolution changes.
+RUN npm ci && npm cache clean --force
 
 # ===================================
 # Stage 2: Build Stage

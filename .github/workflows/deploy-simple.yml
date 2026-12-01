@@ -72,89 +72,29 @@ jobs:
             type=raw,value=staging,enable=${{ github.ref_name == 'dev/cloudtechy' || (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_environment == 'staging') }}
 
 
-      - name: Validate Paystack keys for build
-        if: github.event_name != 'pull_request'
+      # Security guards (TPD-1900/1902): no server secret in the image, no code
+      # hidden after whitespace. Required -- the image is published publicly.
+      - name: Security tests
+        run: npx jest --ci __tests__/security
+
+      # Only the PUBLIC key is used at build time. The secret key never reaches
+      # CI or the image; the VPS supplies it at runtime and deploy-webhook-server
+      # validates it there (TPD-1902).
+      - name: Validate Paystack public key for build
         env:
           NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY }}
-          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
           DEPLOY_ENV: ${{ env.DEPLOY_ENV }}
         run: |
-          echo "DEBUG: Environment is $DEPLOY_ENV"
-          echo "DEBUG: Public key length: ${#NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY}"
-          echo "DEBUG: Secret key length: ${#PAYSTACK_SECRET_KEY}"
-          
           if [ -z "$NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY" ]; then
             echo "ERROR: NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY secret is missing"
             exit 1
           fi
-          
-          if [ -z "$PAYSTACK_SECRET_KEY" ]; then
-            echo "ERROR: PAYSTACK_SECRET_KEY secret is missing"
-            exit 1
-          fi
-
-          if [ "$PAYSTACK_SECRET_KEY" = "$NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY" ]; then
-            echo "ERROR: PAYSTACK_SECRET_KEY and NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY must not be the same value"
-            exit 1
-          fi
-
-          if [ "$DEPLOY_ENV" = "production" ]; then
-            case "$NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY" in
-              pk_live_*)
-                echo "OK: Production public key format is valid"
-                ;;
-              *)
-                echo "ERROR: Production requires a pk_live_ Paystack key"
-                exit 1
-                ;;
-            esac
-
-            case "$PAYSTACK_SECRET_KEY" in
-              sk_live_*)
-                echo "OK: Production secret key format is valid"
-                ;;
-              pk_*)
-                echo "ERROR: PAYSTACK_SECRET_KEY appears to be a public key (pk_). Use sk_live_ for production"
-                exit 1
-                ;;
-              *)
-                echo "ERROR: Production PAYSTACK_SECRET_KEY must start with sk_live_"
-                exit 1
-                ;;
-            esac
-          else
-            case "$NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY" in
-              pk_test_*)
-                echo "OK: Staging public key format is valid"
-                ;;
-              pk_live_*)
-                echo "ERROR: Staging requires a pk_test_ Paystack key (pk_live_ is not allowed)"
-                exit 1
-                ;;
-              *)
-                echo "ERROR: Staging Paystack key must start with pk_test_"
-                exit 1
-                ;;
-            esac
-
-            case "$PAYSTACK_SECRET_KEY" in
-              sk_test_*)
-                echo "OK: Staging secret key format is valid"
-                ;;
-              sk_live_*)
-                echo "ERROR: Staging requires a sk_test_ secret key (sk_live_ is not allowed)"
-                exit 1
-                ;;
-              pk_*)
-                echo "ERROR: PAYSTACK_SECRET_KEY appears to be a public key (pk_). Use sk_test_ for staging"
-                exit 1
-                ;;
-              *)
-                echo "ERROR: Staging PAYSTACK_SECRET_KEY must start with sk_test_"
-                exit 1
-                ;;
-            esac
-          fi
+          case "$DEPLOY_ENV:$NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY" in
+            production:pk_live_*) echo "OK: production public key" ;;
+            staging:pk_test_*) echo "OK: staging public key" ;;
+            production:*) echo "ERROR: Production requires a pk_live_ Paystack key"; exit 1 ;;
+            *) echo "ERROR: Staging requires a pk_test_ Paystack key"; exit 1 ;;
+          esac
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v5

@@ -84,7 +84,7 @@ async function testRouterConfiguration() {
   // Use environment variables or defaults for router connection
   const routerHost = process.env.MIKROTIK_AWKA_HOST || '192.168.50.2';
   const routerUser = process.env.MIKROTIK_AWKA_USER || 'admin';
-  const routerPassword = process.env.MIKROTIK_AWKA_PASSWORD || 'sm@phswebawka';
+  const routerPassword = process.env.MIKROTIK_AWKA_PASSWORD || '';
   const routerPort = parseInt(process.env.MIKROTIK_AWKA_API_PORT || '80');
 
   console.log(`   Connecting to: ${routerHost}:${routerPort}`);

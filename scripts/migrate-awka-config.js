@@ -62,7 +62,7 @@ async function migrateAwkaConfig() {
       
       const host = process.env.MIKROTIK_AWKA_HOST || '192.168.50.2';
       const username = process.env.MIKROTIK_AWKA_USER || 'admin';
-      const password = process.env.MIKROTIK_AWKA_PASSWORD || 'sm@phswebawka';
+      const password = process.env.MIKROTIK_AWKA_PASSWORD || '';
       const port = parseInt(process.env.MIKROTIK_AWKA_PORT || '8728');
       const apiPort = 80; // REST API port
 

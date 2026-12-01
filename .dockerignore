@@ -14,11 +14,9 @@ out
 build
 
 # Environment files (will be provided via docker-compose or secrets)
-.env
-.env.local
-.env*.local
-.env.development
-.env.production
+.env*
+*.env
+!.env.example
 
 # Git files
 .git
