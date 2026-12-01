@@ -26,7 +26,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { NetworkConfig, generateDefaultConfig, ConfigurationStep } from '@/lib/router-config';
+import { NetworkConfig, generateDefaultConfig, ConfigurationStep, generateHotspotPassword } from '@/lib/router-config';
 
 interface HotspotLocation {
   id: string;
@@ -710,7 +710,7 @@ export default function ConfigureRouterPage() {
                       onClick={() => {
                         const newUsers = [...config.defaultUsers, {
                           username: `user${config.defaultUsers.length + 1}`,
-                          password: 'password123',
+                          password: generateHotspotPassword(),
                           profile: 'default-user'
                         }];
                         updateConfig({ defaultUsers: newUsers });

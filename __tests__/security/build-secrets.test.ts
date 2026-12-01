@@ -9,6 +9,7 @@
  * trying to parse every syntax that could carry it.
  */
 
+import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
@@ -54,7 +55,9 @@ export function dockerfileLeaks(dockerfile: string, secret: string): string[] {
     const code = line.trim();
     if (!code || code.startsWith('#')) return false;
     const mentions = code.match(new RegExp(`\\b${secret}\\b[^\\s]*`, 'gi')) || [];
-    return mentions.some((m) => !PLACEHOLDER.test(m));
+    // Placeholders are only acceptable scoped to a single RUN command.
+    const isRun = /^RUN\s/i.test(code);
+    return mentions.some((m) => !(isRun && PLACEHOLDER.test(m)));
   });
 }
 
@@ -79,6 +82,7 @@ describe('server secrets never enter the image', () => {
     expect(
       dockerfileLeaks('RUN PAYSTACK_SECRET_KEY=sk_build_time_placeholder npm run build', 'PAYSTACK_SECRET_KEY'),
     ).toHaveLength(0);
+    expect(dockerfileLeaks('ARG PAYSTACK_SECRET_KEY=x_placeholder', 'PAYSTACK_SECRET_KEY')).toHaveLength(1);
   });
 
   it.each(['docker-compose.yml', 'docker-compose.prod.yml', 'docker-compose.staging.yml'])(
@@ -134,6 +138,32 @@ describe('no live credential is hard-coded as an env fallback', () => {
     const hits: string[] = [];
     for (const file of files) {
       for (const m of read(file).matchAll(FALLBACK)) hits.push(`${file}: ${m[1]}`);
+    }
+    expect(hits).toEqual([]);
+  });
+});
+
+describe('no credential literal is committed', () => {
+  // A value that is obviously not a real credential.
+  const FAKE = /^$|your|example|placeholder|changeme|dummy|invalid|redacted|xxx|<|\*{3}|\$\{|process\.env/i;
+  const SKIP =
+    /(^|\/)(Connekt-main|__tests__)\/|\.md$|package-lock\.json$|\.(png|jpe?g|gif|ico|webp|svg|woff2?|ttf|eot|otf|pdf)$/i;
+  const LITERAL = /\b(password|passwd|apipass|api_?secret|secret_?key|api_?key)\b\s*[:=]\s*(['"`])([^'"`]{6,})\2/gi;
+  const ENV_LINE = /^([A-Z0-9_]*(PASS|PASSWORD|SECRET|TOKEN|SERVICE_ROLE_KEY))=(.*)$/gm;
+
+  const tracked = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' })
+    .split('\n')
+    .filter((f) => f && !SKIP.test(f) && fs.existsSync(path.join(ROOT, f)));
+
+  it('tracked files carry no password/secret literal', () => {
+    const hits: string[] = [];
+    for (const file of tracked) {
+      const text = read(file);
+      if (text.includes('\u0000')) continue; // binary
+      for (const m of text.matchAll(LITERAL)) if (!FAKE.test(m[3])) hits.push(`${file}: ${m[1]}`);
+      if (/example/i.test(file)) {
+        for (const m of text.matchAll(ENV_LINE)) if (!FAKE.test(m[3].trim())) hits.push(`${file}: ${m[1]}`);
+      }
     }
     expect(hits).toEqual([]);
   });

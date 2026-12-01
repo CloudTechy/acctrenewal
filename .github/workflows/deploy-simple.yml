@@ -81,6 +81,8 @@ jobs:
       # CI or the image; the VPS supplies it at runtime and deploy-webhook-server
       # validates it there (TPD-1902).
       - name: Validate Paystack public key for build
+        # Fork PRs get no secrets; the image is only pushed outside PRs.
+        if: github.event_name != 'pull_request'
         env:
           NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY }}
           DEPLOY_ENV: ${{ env.DEPLOY_ENV }}

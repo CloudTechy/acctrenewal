@@ -16,7 +16,7 @@ const ROUTER_CONFIG = {
   name: 'Awka Router',
   host: '192.168.50.2',
   user: 'admin',
-  password: 'sm@phswebawka',
+  password: process.env.MIKROTIK_AWKA_PASSWORD || '',
   port: 8728
 };
 

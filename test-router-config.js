@@ -36,17 +36,17 @@ const testConfig = {
   defaultUsers: [
     {
       username: 'admin',
-      password: 'admin123',
+      password: process.env.HOTSPOT_TEST_PASSWORD || require('crypto').randomBytes(9).toString('base64url'),
       profile: 'default-user'
     },
     {
       username: 'guest',
-      password: 'guest123',
+      password: process.env.HOTSPOT_TEST_PASSWORD || require('crypto').randomBytes(9).toString('base64url'),
       profile: 'default-user'
     },
     {
       username: 'testawka',
-      password: 'test123',
+      password: process.env.HOTSPOT_TEST_PASSWORD || require('crypto').randomBytes(9).toString('base64url'),
       profile: 'default-user'
     }
   ]
