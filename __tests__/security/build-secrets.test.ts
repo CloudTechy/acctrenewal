@@ -148,7 +148,9 @@ describe('no credential literal is committed', () => {
   const FAKE = /^$|your|example|placeholder|changeme|dummy|invalid|redacted|xxx|<|\*{3}|\$\{|process\.env/i;
   const SKIP =
     /(^|\/)(Connekt-main|__tests__)\/|\.md$|package-lock\.json$|\.(png|jpe?g|gif|ico|webp|svg|woff2?|ttf|eot|otf|pdf)$/i;
-  const LITERAL = /\b(password|passwd|apipass|api_?secret|secret_?key|api_?key)\b\s*[:=]\s*(['"`])([^'"`]{6,})\2/gi;
+  // Any key ending in pass/password/passwd/secret/api_key, camelCase included
+  // (wifiPassword, routerPassword, adminPass, apiSecret).
+  const LITERAL = /\b(\w*(?:pass(?:word|wd)?|secret|api_?key))\b\s*[:=]\s*(['"`])([^'"`]{6,})\2/gi;
   const ENV_LINE = /^([A-Z0-9_]*(PASS|PASSWORD|SECRET|TOKEN|SERVICE_ROLE_KEY))=(.*)$/gm;
 
   const tracked = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' })

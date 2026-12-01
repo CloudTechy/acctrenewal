@@ -25,7 +25,7 @@ const testConfig = {
   
   wifiEnabled: true,
   wifiSsid: 'PHSWEB-Awka-Test',
-  wifiPassword: 'phswebawka2024',
+  wifiPassword: process.env.HOTSPOT_WIFI_PASSWORD || '',
   wifiSecurity: 'wpa2-psk',
   
   hotspotEnabled: true,
