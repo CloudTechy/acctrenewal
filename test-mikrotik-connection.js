@@ -21,7 +21,7 @@ const TEST_ROUTERS = [
     name: 'Awka Router',
     host: '192.168.50.2',  // Replace with your router IP
     user: 'admin',        // Replace with your username
-    password: 'sm@phswebawka', // Replace with your password
+    password: process.env.MIKROTIK_AWKA_PASSWORD || '', // Replace with your password
     port: 8728
   },
   // Add more routers as needed

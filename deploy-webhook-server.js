@@ -30,7 +30,13 @@ const expandHome = (filePath) => {
 
 // Configuration
 const PORT = process.env.PORT || 3001;
-const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || 'your-webhook-secret';
+// No default: a known fallback lets anyone sign a deploy request, and the
+// deploy runs with the Docker socket (TPD-1902). Refuse to start instead.
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || '';
+if (WEBHOOK_SECRET.length < 32) {
+  console.error('WEBHOOK_SECRET is missing or shorter than 32 characters; refusing to start.');
+  process.exit(1);
+}
 const APP_DIR = expandHome(process.env.APP_DIR || '~/acctrenewal');
 const COMPOSE_FILE = process.env.DOCKER_COMPOSE_FILE || 'docker-compose.yml';
 const COMPOSE_FILE_PROD = process.env.DOCKER_COMPOSE_FILE_PROD || 'docker-compose.prod.yml';

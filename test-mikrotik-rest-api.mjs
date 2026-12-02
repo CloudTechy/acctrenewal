@@ -12,7 +12,7 @@ import { RouterOSAPI } from 'node-routeros';
 const TEST_CONFIG = {
   host: '192.168.50.2',
   user: 'admin',
-  password: 'sm@phswebawka',
+  password: process.env.MIKROTIK_AWKA_PASSWORD || '',
   routerOSPort: 8728,
   restApiPort: 80,
   restApiPortSSL: 443,

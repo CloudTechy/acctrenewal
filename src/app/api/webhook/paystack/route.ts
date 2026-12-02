@@ -15,8 +15,8 @@ import { rateLimitResponse, validateWebhookSource } from '@/lib/auth-middleware'
 // RADIUS API Configuration
 const RADIUS_API_CONFIG = {
   baseUrl: process.env.RADIUS_API_URL || 'http://165.227.177.208/radiusmanager/api/sysapi.php',
-  apiuser: process.env.RADIUS_API_USER || 'apiconnekt',
-  apipass: process.env.RADIUS_API_PASS || 'C0nNekt123',
+  apiuser: process.env.RADIUS_API_USER || '',
+  apipass: process.env.RADIUS_API_PASS || '',
 };
 
 // Paystack webhook event types

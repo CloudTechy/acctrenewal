@@ -7,7 +7,7 @@ ALTER TABLE router_configs RENAME COLUMN password_encrypted TO password;
 -- Step 2: Update existing encrypted passwords to plain text
 -- WARNING: This will replace all existing encrypted passwords with the plain text version
 UPDATE router_configs 
-SET password = 'sm@phswebawka' 
+SET password = '<ROUTER_PASSWORD>' 
 WHERE location_id = 'awka';
 
 -- Step 3: Add a comment to the column to indicate it's plain text

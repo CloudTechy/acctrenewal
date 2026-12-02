@@ -1,6 +1,19 @@
 // Router Configuration Utilities for MikroTik Hotspot Setup
 import { sanitizeUsername, sanitizeRouterPassword, sanitizeHostname, validateCidr, validateIpAddress } from './security';
 
+/**
+ * A random password for a generated hotspot user. Never ship fixed default
+ * passwords: this repository is public, so any literal here is a known login
+ * on every router configured from it (TPD-1902). Uses Web Crypto, which is
+ * available in browsers and Node 20+.
+ */
+export function generateHotspotPassword(length = 14): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const bytes = new Uint8Array(length);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+}
+
 export interface NetworkConfig {
   // Basic Network Settings
   routerName: string;
@@ -732,17 +745,17 @@ export function generateDefaultConfig(locationId: string, locationName: string):
     defaultUsers: [
       {
         username: 'admin',
-        password: 'admin123',
+        password: generateHotspotPassword(),
         profile: 'default-user'
       },
       {
         username: 'guest',
-        password: 'guest123',
+        password: generateHotspotPassword(),
         profile: 'default-user'
       },
       {
         username: `test${locationId}`,
-        password: 'test123',
+        password: generateHotspotPassword(),
         profile: 'default-user'
       }
     ]

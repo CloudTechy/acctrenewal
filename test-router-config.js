@@ -25,7 +25,7 @@ const testConfig = {
   
   wifiEnabled: true,
   wifiSsid: 'PHSWEB-Awka-Test',
-  wifiPassword: 'phswebawka2024',
+  wifiPassword: process.env.HOTSPOT_WIFI_PASSWORD || '',
   wifiSecurity: 'wpa2-psk',
   
   hotspotEnabled: true,
@@ -36,17 +36,17 @@ const testConfig = {
   defaultUsers: [
     {
       username: 'admin',
-      password: 'admin123',
+      password: process.env.HOTSPOT_TEST_PASSWORD || require('crypto').randomBytes(9).toString('base64url'),
       profile: 'default-user'
     },
     {
       username: 'guest',
-      password: 'guest123',
+      password: process.env.HOTSPOT_TEST_PASSWORD || require('crypto').randomBytes(9).toString('base64url'),
       profile: 'default-user'
     },
     {
       username: 'testawka',
-      password: 'test123',
+      password: process.env.HOTSPOT_TEST_PASSWORD || require('crypto').randomBytes(9).toString('base64url'),
       profile: 'default-user'
     }
   ]
@@ -84,7 +84,7 @@ async function testRouterConfiguration() {
   // Use environment variables or defaults for router connection
   const routerHost = process.env.MIKROTIK_AWKA_HOST || '192.168.50.2';
   const routerUser = process.env.MIKROTIK_AWKA_USER || 'admin';
-  const routerPassword = process.env.MIKROTIK_AWKA_PASSWORD || 'sm@phswebawka';
+  const routerPassword = process.env.MIKROTIK_AWKA_PASSWORD || '';
   const routerPort = parseInt(process.env.MIKROTIK_AWKA_API_PORT || '80');
 
   console.log(`   Connecting to: ${routerHost}:${routerPort}`);
